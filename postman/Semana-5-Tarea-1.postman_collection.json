@@ -1,0 +1,533 @@
+{
+  "info": {
+    "_postman_id": "3f8a2b7c-1d4e-4a6f-9b2c-7e5d8a1f0c3b",
+    "name": "Semana 5 Tarea 1 - Productos",
+    "description": "Colección de pruebas del API de productos. Ejecutar las solicitudes en orden con las cookies limpias. Antes de iniciar, configurar las contraseñas de los usuarios en el entorno.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 - Seguridad inicial",
+      "item": [
+        {
+          "name": "Sin sesión devuelve 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Sin sesión devuelve 401', function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{urlBase}}/api/productos",
+              "host": ["{{urlBase}}"],
+              "path": ["api", "productos"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02 - Autenticación",
+      "item": [
+        {
+          "name": "Obtener token CSRF",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Token CSRF obtenido', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.collectionVariables.set('tokenCsrf', pm.response.json().token);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{urlBase}}/api/autenticacion/csrf",
+              "host": ["{{urlBase}}"],
+              "path": ["api", "autenticacion", "csrf"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Iniciar sesión administrador",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Sesión iniciada como administrador', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const sesion = pm.response.json();",
+                  "    pm.collectionVariables.set('tokenCsrf', sesion.tokenCsrf);",
+                  "    pm.test('Rol administrador', function () {",
+                  "        pm.expect(sesion.rol).to.eql('Administrador');",
+                  "    });",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-XSRF-TOKEN", "value": "{{tokenCsrf}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nombreUsuario\":\"{{usuarioAdmin}}\",\"contrasena\":\"{{contrasenaAdmin}}\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{urlBase}}/api/autenticacion/iniciar-sesion",
+              "host": ["{{urlBase}}"],
+              "path": ["api", "autenticacion", "iniciar-sesion"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar sesión",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Sesión activa', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const sesion = pm.response.json();",
+                  "    pm.expect(sesion.nombreUsuario).to.eql(pm.environment.get('usuarioAdmin'));",
+                  "    pm.collectionVariables.set('tokenCsrf', sesion.tokenCsrf);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{urlBase}}/api/autenticacion/sesion",
+              "host": ["{{urlBase}}"],
+              "path": ["api", "autenticacion", "sesion"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03 - Productos",
+      "item": [
+        {
+          "name": "Listar productos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Listado de productos', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json()).to.be.an('array');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{urlBase}}/api/productos",
+              "host": ["{{urlBase}}"],
+              "path": ["api", "productos"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Crear producto",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.collectionVariables.set('codigoProducto', 'P-' + Date.now());"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Producto creado', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "    const producto = pm.response.json();",
+                  "    pm.collectionVariables.set('idProducto', producto.id);",
+                  "    pm.collectionVariables.set('codigoProducto', producto.codigo);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-XSRF-TOKEN", "value": "{{tokenCsrf}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"codigo\":\"{{codigoProducto}}\",\"nombre\":\"Producto de Postman\",\"descripcion\":\"Creado desde la colección\",\"precio\":15.75,\"stock\":8,\"categoria\":\"Pruebas\",\"activo\":true}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{urlBase}}/api/productos",
+              "host": ["{{urlBase}}"],
+              "path": ["api", "productos"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener producto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Producto encontrado', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().id).to.eql(pm.collectionVariables.get('idProducto'));",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{urlBase}}/api/productos/{{idProducto}}",
+              "host": ["{{urlBase}}"],
+              "path": ["api", "productos", "{{idProducto}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar producto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Producto actualizado', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().nombre).to.eql('Producto actualizado');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-XSRF-TOKEN", "value": "{{tokenCsrf}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"codigo\":\"{{codigoProducto}}\",\"nombre\":\"Producto actualizado\",\"descripcion\":\"Actualizado desde Postman\",\"precio\":20.5,\"stock\":12,\"categoria\":\"Pruebas\",\"activo\":false}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{urlBase}}/api/productos/{{idProducto}}",
+              "host": ["{{urlBase}}"],
+              "path": ["api", "productos", "{{idProducto}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar producto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Producto eliminado', function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "X-XSRF-TOKEN", "value": "{{tokenCsrf}}" }
+            ],
+            "url": {
+              "raw": "{{urlBase}}/api/productos/{{idProducto}}",
+              "host": ["{{urlBase}}"],
+              "path": ["api", "productos", "{{idProducto}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Producto eliminado devuelve 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Producto no encontrado', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{urlBase}}/api/productos/{{idProducto}}",
+              "host": ["{{urlBase}}"],
+              "path": ["api", "productos", "{{idProducto}}"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04 - Cierre y errores",
+      "item": [
+        {
+          "name": "Cerrar sesión",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Sesión cerrada', function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "X-XSRF-TOKEN", "value": "{{tokenCsrf}}" }
+            ],
+            "url": {
+              "raw": "{{urlBase}}/api/autenticacion/cerrar-sesion",
+              "host": ["{{urlBase}}"],
+              "path": ["api", "autenticacion", "cerrar-sesion"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Sin sesión después del cierre devuelve 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Sesión cerrada devuelve 401', function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{urlBase}}/api/productos",
+              "host": ["{{urlBase}}"],
+              "path": ["api", "productos"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener token CSRF para errores",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Token CSRF obtenido', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.collectionVariables.set('tokenCsrf', pm.response.json().token);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{urlBase}}/api/autenticacion/csrf",
+              "host": ["{{urlBase}}"],
+              "path": ["api", "autenticacion", "csrf"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Credenciales inválidas devuelve 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Credenciales inválidas', function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-XSRF-TOKEN", "value": "{{tokenCsrf}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nombreUsuario\":\"{{usuarioAdmin}}\",\"contrasena\":\"Incorrecta123!\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{urlBase}}/api/autenticacion/iniciar-sesion",
+              "host": ["{{urlBase}}"],
+              "path": ["api", "autenticacion", "iniciar-sesion"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Iniciar sesión consulta",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Sesión iniciada como consulta', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const sesion = pm.response.json();",
+                  "    pm.collectionVariables.set('tokenCsrf', sesion.tokenCsrf);",
+                  "    pm.test('Rol consulta', function () {",
+                  "        pm.expect(sesion.rol).to.eql('Consulta');",
+                  "    });",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-XSRF-TOKEN", "value": "{{tokenCsrf}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nombreUsuario\":\"{{usuarioConsulta}}\",\"contrasena\":\"{{contrasenaConsulta}}\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{urlBase}}/api/autenticacion/iniciar-sesion",
+              "host": ["{{urlBase}}"],
+              "path": ["api", "autenticacion", "iniciar-sesion"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Crear producto con consulta devuelve 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Rol sin permiso', function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-XSRF-TOKEN", "value": "{{tokenCsrf}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"codigo\":\"SIN-PERMISO\",\"nombre\":\"No permitido\",\"descripcion\":\"\",\"precio\":1,\"stock\":1,\"categoria\":\"Pruebas\",\"activo\":true}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{urlBase}}/api/productos",
+              "host": ["{{urlBase}}"],
+              "path": ["api", "productos"]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    { "key": "tokenCsrf", "value": "" },
+    { "key": "idProducto", "value": "" },
+    { "key": "codigoProducto", "value": "" }
+  ]
+}

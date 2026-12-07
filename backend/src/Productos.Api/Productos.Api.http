@@ -1,0 +1,45 @@
+@urlApi = http://localhost:5080
+
+GET {{urlApi}}/api/salud
+
+###
+
+GET {{urlApi}}/api/productos
+
+###
+
+GET {{urlApi}}/api/productos/1
+
+###
+
+POST {{urlApi}}/api/productos
+Content-Type: application/json
+
+{
+  "codigo": "P-001",
+  "nombre": "Cemento",
+  "descripcion": "Saco de 50 kg",
+  "precio": 12.5,
+  "stock": 20,
+  "categoria": "Materiales",
+  "activo": true
+}
+
+###
+
+PUT {{urlApi}}/api/productos/1
+Content-Type: application/json
+
+{
+  "codigo": "P-001",
+  "nombre": "Cemento gris",
+  "descripcion": "Saco de 50 kg",
+  "precio": 13.0,
+  "stock": 25,
+  "categoria": "Materiales",
+  "activo": true
+}
+
+###
+
+DELETE {{urlApi}}/api/productos/1

@@ -1,0 +1,21 @@
+services:
+  base-datos:
+    image: postgres:18-alpine
+    container_name: productos-base-datos
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${BASE_DATOS_NOMBRE}
+      POSTGRES_USER: ${BASE_DATOS_USUARIO}
+      POSTGRES_PASSWORD: ${BASE_DATOS_CONTRASENA}
+    ports:
+      - "${BASE_DATOS_PUERTO}:5432"
+    volumes:
+      - datos-base-datos:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${BASE_DATOS_USUARIO} -d ${BASE_DATOS_NOMBRE}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  datos-base-datos:

@@ -1,0 +1,35 @@
+:root {
+  color-scheme: light;
+  font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --color-primario: #1d4ed8;
+  --color-primario-oscuro: #1e3a8a;
+  --color-fondo: #f1f5f9;
+  --color-superficie: #ffffff;
+  --color-texto: #0f172a;
+  --color-texto-suave: #475569;
+  --color-borde: #cbd5e1;
+  --color-error: #b91c1c;
+  --color-error-fondo: #fef2f2;
+  --radio-tarjeta: 16px;
+  --sombra-tarjeta: 0 20px 45px rgba(15, 23, 42, 0.12);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--color-fondo);
+  color: var(--color-texto);
+}
+
+button,
+input {
+  font: inherit;
+}

@@ -1,0 +1,66 @@
+<main class="pagina-inicio-sesion">
+  <section class="tarjeta-inicio-sesion" aria-labelledby="titulo-inicio-sesion">
+    <header class="encabezado">
+      <p class="marca">Gestión de productos</p>
+      <h1 id="titulo-inicio-sesion">Iniciar sesión</h1>
+      <p class="descripcion">Ingresa tus credenciales para continuar.</p>
+    </header>
+
+    <form
+      [formGroup]="formulario"
+      (ngSubmit)="iniciarSesion()"
+      novalidate
+      [attr.aria-busy]="enviando()"
+    >
+      <div class="campo">
+        <label for="nombreUsuario">Usuario</label>
+        <input
+          id="nombreUsuario"
+          type="text"
+          formControlName="nombreUsuario"
+          autocomplete="username"
+          autocapitalize="none"
+          spellcheck="false"
+          autofocus
+          [attr.aria-invalid]="
+            formulario.controls.nombreUsuario.touched && formulario.controls.nombreUsuario.invalid
+          "
+          [attr.aria-describedby]="mensajeNombreUsuario() ? 'error-nombre-usuario' : null"
+        />
+        @if (mensajeNombreUsuario(); as mensaje) {
+          <p id="error-nombre-usuario" class="mensaje-error" role="alert">{{ mensaje }}</p>
+        }
+      </div>
+
+      <div class="campo">
+        <label for="contrasena">Contraseña</label>
+        <input
+          id="contrasena"
+          type="password"
+          formControlName="contrasena"
+          autocomplete="current-password"
+          [attr.aria-invalid]="
+            formulario.controls.contrasena.touched && formulario.controls.contrasena.invalid
+          "
+          [attr.aria-describedby]="mensajeContrasena() ? 'error-contrasena' : null"
+        />
+        @if (mensajeContrasena(); as mensaje) {
+          <p id="error-contrasena" class="mensaje-error" role="alert">{{ mensaje }}</p>
+        }
+      </div>
+
+      @if (errorServidor(); as mensaje) {
+        <p class="mensaje-error-servidor" role="alert">{{ mensaje }}</p>
+      }
+
+      <button type="submit" [disabled]="enviando() || formulario.invalid">
+        @if (enviando()) {
+          <span class="indicador-carga" aria-hidden="true"></span>
+          Ingresando...
+        } @else {
+          Ingresar
+        }
+      </button>
+    </form>
+  </section>
+</main>

@@ -1,0 +1,267 @@
+<div class="pagina-productos">
+  <header class="barra-superior">
+    <div>
+      <p class="marca">Gestión de productos</p>
+      <h1>Productos</h1>
+    </div>
+
+    <div class="datos-usuario">
+      <span class="nombre-usuario">{{ usuario()?.nombreCompleto }}</span>
+      <span class="rol">{{ usuario()?.rol }}</span>
+      <button type="button" class="boton-sesion" (click)="cerrarSesion()">Cerrar sesión</button>
+    </div>
+  </header>
+
+  <main class="contenido">
+    <div class="titulo-seccion">
+      <div>
+        <h2>Catálogo de productos</h2>
+        <p>Consulta el inventario y registra nuevos productos.</p>
+      </div>
+      @if (esAdministrador()) {
+        <button
+          type="button"
+          class="boton-primario"
+          (click)="abrirFormulario()"
+          [disabled]="mostrandoFormulario()"
+        >
+          Nuevo producto
+        </button>
+      }
+    </div>
+
+    @if (mostrandoFormulario()) {
+      <section class="tarjeta tarjeta-formulario" aria-labelledby="titulo-formulario">
+        <div class="cabecera-tarjeta">
+          <h2 id="titulo-formulario">Nuevo producto</h2>
+          <button
+            type="button"
+            class="boton-icono"
+            (click)="cerrarFormulario()"
+            aria-label="Cerrar formulario"
+          >
+            ×
+          </button>
+        </div>
+
+        <form [formGroup]="formulario" (ngSubmit)="guardarProducto()" novalidate>
+          <div class="rejilla-formulario">
+            <div class="campo">
+              <label for="codigo">Código</label>
+              <input
+                id="codigo"
+                type="text"
+                formControlName="codigo"
+                maxlength="30"
+                autocomplete="off"
+                [attr.aria-invalid]="
+                  formulario.controls.codigo.touched && formulario.controls.codigo.invalid
+                "
+                [attr.aria-describedby]="mensajeError('codigo') ? 'error-codigo' : null"
+              />
+              @if (mensajeError('codigo'); as mensaje) {
+                <p id="error-codigo" class="mensaje-error" role="alert">{{ mensaje }}</p>
+              }
+            </div>
+
+            <div class="campo">
+              <label for="nombre">Nombre</label>
+              <input
+                id="nombre"
+                type="text"
+                formControlName="nombre"
+                maxlength="100"
+                autocomplete="off"
+                [attr.aria-invalid]="
+                  formulario.controls.nombre.touched && formulario.controls.nombre.invalid
+                "
+                [attr.aria-describedby]="mensajeError('nombre') ? 'error-nombre' : null"
+              />
+              @if (mensajeError('nombre'); as mensaje) {
+                <p id="error-nombre" class="mensaje-error" role="alert">{{ mensaje }}</p>
+              }
+            </div>
+
+            <div class="campo">
+              <label for="categoria">Categoría</label>
+              <input
+                id="categoria"
+                type="text"
+                formControlName="categoria"
+                maxlength="50"
+                autocomplete="off"
+                [attr.aria-invalid]="
+                  formulario.controls.categoria.touched && formulario.controls.categoria.invalid
+                "
+                [attr.aria-describedby]="mensajeError('categoria') ? 'error-categoria' : null"
+              />
+              @if (mensajeError('categoria'); as mensaje) {
+                <p id="error-categoria" class="mensaje-error" role="alert">{{ mensaje }}</p>
+              }
+            </div>
+
+            <div class="campo">
+              <label for="precio">Precio</label>
+              <input
+                id="precio"
+                type="number"
+                formControlName="precio"
+                min="0.01"
+                step="0.01"
+                [attr.aria-invalid]="
+                  formulario.controls.precio.touched && formulario.controls.precio.invalid
+                "
+                [attr.aria-describedby]="mensajeError('precio') ? 'error-precio' : null"
+              />
+              @if (mensajeError('precio'); as mensaje) {
+                <p id="error-precio" class="mensaje-error" role="alert">{{ mensaje }}</p>
+              }
+            </div>
+
+            <div class="campo">
+              <label for="stock">Stock</label>
+              <input
+                id="stock"
+                type="number"
+                formControlName="stock"
+                min="0"
+                step="1"
+                [attr.aria-invalid]="
+                  formulario.controls.stock.touched && formulario.controls.stock.invalid
+                "
+                [attr.aria-describedby]="mensajeError('stock') ? 'error-stock' : null"
+              />
+              @if (mensajeError('stock'); as mensaje) {
+                <p id="error-stock" class="mensaje-error" role="alert">{{ mensaje }}</p>
+              }
+            </div>
+
+            <div class="campo campo-completo">
+              <label for="descripcion">Descripción</label>
+              <textarea
+                id="descripcion"
+                formControlName="descripcion"
+                maxlength="500"
+                rows="3"
+                [attr.aria-invalid]="
+                  formulario.controls.descripcion.touched && formulario.controls.descripcion.invalid
+                "
+                [attr.aria-describedby]="
+                  mensajeError('descripcion') ? 'error-descripcion' : null
+                "
+              ></textarea>
+              @if (mensajeError('descripcion'); as mensaje) {
+                <p id="error-descripcion" class="mensaje-error" role="alert">{{ mensaje }}</p>
+              }
+            </div>
+
+            <div class="campo campo-checkbox">
+              <input id="activo" type="checkbox" formControlName="activo" />
+              <label for="activo">Producto activo</label>
+            </div>
+          </div>
+
+          @if (errorGuardado(); as mensaje) {
+            <p class="mensaje-error-servidor" role="alert">{{ mensaje }}</p>
+          }
+
+          <div class="acciones-formulario">
+            <button type="button" class="boton-secundario" (click)="cerrarFormulario()">
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              class="boton-primario"
+              [disabled]="guardando() || formulario.invalid"
+            >
+              {{ guardando() ? 'Guardando...' : 'Guardar producto' }}
+            </button>
+          </div>
+        </form>
+      </section>
+    }
+
+    <section class="tarjeta tarjeta-tabla" aria-labelledby="titulo-tabla">
+      <div class="cabecera-tarjeta">
+        <div>
+          <h2 id="titulo-tabla">Productos registrados</h2>
+          <p class="contador">{{ productos().length }} productos</p>
+        </div>
+        <button
+          type="button"
+          class="boton-secundario"
+          (click)="cargarProductos()"
+          [disabled]="cargando()"
+        >
+          Actualizar
+        </button>
+      </div>
+
+      @if (mensajeExito(); as mensaje) {
+        <p class="mensaje-exito" role="status">{{ mensaje }}</p>
+      }
+
+      @if (errorCarga(); as mensaje) {
+        <div class="mensaje-error-carga" role="alert">
+          <p>{{ mensaje }}</p>
+          <button type="button" class="boton-secundario" (click)="cargarProductos()">
+            Reintentar
+          </button>
+        </div>
+      }
+
+      @if (cargando()) {
+        <p class="estado-tabla" aria-live="polite">Cargando productos...</p>
+      } @else if (productos().length === 0) {
+        <p class="estado-tabla">No hay productos registrados.</p>
+      } @else {
+        <div class="contenedor-tabla">
+          <table>
+            <caption class="solo-lectores">
+              Productos registrados en el sistema
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Código</th>
+                <th scope="col">Nombre</th>
+                <th scope="col">Categoría</th>
+                <th scope="col" class="alineado-derecha">Precio</th>
+                <th scope="col" class="alineado-derecha">Stock</th>
+                <th scope="col">Estado</th>
+                <th scope="col">Creado</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (producto of productos(); track producto.id) {
+                <tr>
+                  <td><span class="codigo">{{ producto.codigo }}</span></td>
+                  <td>
+                    <span class="nombre-producto">{{ producto.nombre }}</span>
+                    @if (producto.descripcion) {
+                      <span class="descripcion-producto">{{ producto.descripcion }}</span>
+                    }
+                  </td>
+                  <td>{{ producto.categoria }}</td>
+                  <td class="alineado-derecha">
+                    {{ producto.precio | currency: 'USD' : 'symbol-narrow' : '1.2-2' }}
+                  </td>
+                  <td class="alineado-derecha">{{ producto.stock }}</td>
+                  <td>
+                    <span
+                      class="etiqueta-estado"
+                      [class.activo]="producto.activo"
+                      [class.inactivo]="!producto.activo"
+                    >
+                      {{ producto.activo ? 'Activo' : 'Inactivo' }}
+                    </span>
+                  </td>
+                  <td>{{ producto.fechaCreacion | date: 'dd/MM/yyyy' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  </main>
+</div>
