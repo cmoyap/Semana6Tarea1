@@ -1,9 +1,11 @@
 .pagina-inicio-sesion {
   align-items: center;
   background:
+
     radial-gradient(circle at top left, rgba(59, 130, 246, 0.28), transparent 45%),
     radial-gradient(circle at bottom right, rgba(14, 116, 144, 0.22), transparent 40%),
     var(--color-fondo);
+    
   display: flex;
   justify-content: center;
   min-height: 100%;

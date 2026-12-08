@@ -60,10 +60,14 @@ public class ControladorAutenticacion : ControllerBase
             },
             CookieAuthenticationDefaults.AuthenticationScheme);
 
+        var principal = new ClaimsPrincipal(identidad);
+
         await HttpContext.SignInAsync(
             CookieAuthenticationDefaults.AuthenticationScheme,
-            new ClaimsPrincipal(identidad),
+            principal,
             new AuthenticationProperties { IsPersistent = false });
+
+        HttpContext.User = principal;
 
         var tokenCsrf = _antiforgery.GetAndStoreTokens(HttpContext).RequestToken!;
 

@@ -144,7 +144,6 @@ if (!EF.IsDesignTime)
 }
 
 app.UseExceptionHandler();
-app.UseMiddleware<MiddlewareAntiforgery>();
 
 if (app.Environment.IsDevelopment())
 {
@@ -153,6 +152,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseRateLimiter();
 app.UseAuthentication();
+app.UseMiddleware<MiddlewareAntiforgery>();
 app.UseAuthorization();
 app.MapControllers();
 app.Run();
